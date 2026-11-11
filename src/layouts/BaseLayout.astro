@@ -1,4 +1,5 @@
 ---
+import "katex/dist/katex.min.css";
 import "../styles/global.css";
 
 interface Props {
@@ -9,6 +10,9 @@ interface Props {
 const { title, description } = Astro.props;
 const siteTitle = "Edward's site";
 const fullTitle = title ? `${title} | ${siteTitle}` : siteTitle;
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -18,41 +22,212 @@ const fullTitle = title ? `${title} | ${siteTitle}` : siteTitle;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description || "Personal blog"} />
-    <meta name="theme-color" content="#0f1115" />
+    <meta name="theme-color" content="#08090c" />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem("theme");
+          const theme =
+            saved === "light" || saved === "dark"
+              ? saved
+              : window.matchMedia("(prefers-color-scheme: light)").matches
+                ? "light"
+                : "dark";
+          document.documentElement.dataset.theme = theme;
+          document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute("content", theme === "light" ? "#f4f5f2" : "#08090c");
+        } catch {
+          document.documentElement.dataset.theme = "dark";
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
       rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
-      integrity="sha384-nB0miv6zGYaM5uWlJ7R8WJ6QhP3vY6V2fB4H5Y5f2M7V8S2Y5H7vY7m9x4l8Xf8v"
-      crossorigin="anonymous"
     />
     <title>{fullTitle}</title>
   </head>
   <body>
     <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-glow" aria-hidden="true"></div>
+    <div class="noise" aria-hidden="true"></div>
+
+    <div class="progress-wrap" id="progressWrap" hidden>
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
     <header class="site-header">
-      <div class="container nav-row">
-        <a class="brand" href="/">EDWARD/LOG</a>
-        <nav class="nav-links">
-          <a href="/">Home</a>
-          <a href="/about/">About</a>
-          <a href="/archives/">Archives</a>
-          <a href="/tags/">Tags</a>
-          <a href="/categories/">Categories</a>
-          <a href="/search/">Search</a>
+      <div class="container header-inner">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true">E</span>
+          EDWARD/LOG
+        </a>
+
+        <nav class="nav" aria-label="Main navigation">
+          <a href="/" class:list={[{ active: isActive("/") }]} aria-current={isActive("/") ? "page" : undefined}>
+            Home
+          </a>
+          <a href="/about/" class:list={[{ active: isActive("/about/") }]} aria-current={isActive("/about/") ? "page" : undefined}>
+            About
+          </a>
+          <a href="/archives/" class:list={[{ active: isActive("/archives/") }]} aria-current={isActive("/archives/") ? "page" : undefined}>
+            Archives
+          </a>
+          <a href="/tags/" class:list={[{ active: isActive("/tags/") }]} aria-current={isActive("/tags/") ? "page" : undefined}>
+            Tags
+          </a>
+          <a
+            href="/categories/"
+            class:list={[{ active: isActive("/categories/") }]}
+            aria-current={isActive("/categories/") ? "page" : undefined}
+          >
+            Categories
+          </a>
+          <a href="/search/" class:list={[{ active: isActive("/search/") }]} aria-current={isActive("/search/") ? "page" : undefined}>
+            Search
+          </a>
         </nav>
+
+        <div class="header-tools">
+          <button
+            class="theme-toggle"
+            id="themeToggle"
+            type="button"
+            aria-label="Toggle color theme"
+            title="Toggle color theme"
+          >
+            <svg
+              class="icon-sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+            </svg>
+            <svg
+              class="icon-moon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z"></path>
+            </svg>
+          </button>
+          <div class="status">
+            <i aria-hidden="true"></i>
+            <span>Online</span>
+            <span class="proto">/ v1.0</span>
+          </div>
+        </div>
       </div>
     </header>
+
     <main class="container">
       <slot />
     </main>
-    <footer class="site-footer container">
-      <p>CHUANG</p>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>© {year} Edward Chuang Li</span>
+        <span>Built with Astro</span>
+        <span>Static / GitHub Pages</span>
+      </div>
     </footer>
+
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const themeToggle = document.getElementById("themeToggle");
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const systemTheme = window.matchMedia("(prefers-color-scheme: light)");
+
+        function syncThemeUI() {
+          const theme = root.dataset.theme || "dark";
+          const next = theme === "dark" ? "light" : "dark";
+          if (themeToggle) {
+            themeToggle.setAttribute("aria-label", "Switch to " + next + " theme");
+            themeToggle.title = "Switch to " + next + " theme";
+          }
+          if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#08090c" : "#f4f5f2");
+        }
+
+        syncThemeUI();
+
+        themeToggle?.addEventListener("click", () => {
+          const next = root.dataset.theme === "dark" ? "light" : "dark";
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem("theme", next);
+          } catch {}
+          syncThemeUI();
+        });
+
+        systemTheme.addEventListener("change", (event) => {
+          try {
+            if (localStorage.getItem("theme")) return;
+          } catch {}
+          root.dataset.theme = event.matches ? "light" : "dark";
+          syncThemeUI();
+        });
+
+        const clock = document.getElementById("clock");
+        if (clock) {
+          const tickClock = () => {
+            clock.textContent = new Date().toLocaleTimeString("en-GB", { hour12: false });
+          };
+          tickClock();
+          window.setInterval(tickClock, 1000);
+        }
+
+        document.addEventListener("pointermove", (event) => {
+          const target = event.target instanceof Element ? event.target : event.target.parentElement;
+          const el = target?.closest("[data-spot]");
+          if (!el) return;
+          const rect = el.getBoundingClientRect();
+          el.style.setProperty("--mx", event.clientX - rect.left + "px");
+          el.style.setProperty("--my", event.clientY - rect.top + "px");
+        });
+
+        const progressWrap = document.getElementById("progressWrap");
+        const progressBar = document.getElementById("progressBar");
+        if (progressWrap && progressBar && document.querySelector(".article-layout")) {
+          progressWrap.hidden = false;
+          const updateProgress = () => {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            const percent = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
+            progressBar.style.width = percent + "%";
+          };
+          window.addEventListener("scroll", updateProgress, { passive: true });
+          window.addEventListener("resize", updateProgress);
+          updateProgress();
+        }
+
+        const tocButtons = document.querySelectorAll("[data-toc-index]");
+        if (tocButtons.length > 0) {
+          const headings = document.querySelectorAll(".prose h2");
+          tocButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+              const heading = headings[Number(button.dataset.tocIndex)];
+              heading?.scrollIntoView({
+                behavior: reduceMotion ? "auto" : "smooth",
+                block: "start"
+              });
+            });
+          });
+        }
+      })();
+    </script>
   </body>
 </html>

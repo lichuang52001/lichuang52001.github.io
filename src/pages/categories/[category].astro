@@ -1,11 +1,12 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { formatDate, sortPosts } from "../../lib/content";
+import PostRow from "../../components/PostRow.astro";
+import { sortPosts } from "../../lib/content";
 import { getAllPosts } from "../../lib/data";
 
 export async function getStaticPaths() {
   const posts = getAllPosts();
-  const categories = [...new Set(posts.flatMap((p) => p.categories))];
+  const categories = [...new Set(posts.flatMap((post) => post.categories))];
   return categories.map((category) => ({
     params: { category },
     props: { category }
@@ -17,19 +18,23 @@ const posts = getAllPosts();
 const related = sortPosts(posts.filter((post) => post.categories.includes(category)));
 ---
 
-<BaseLayout title={`Category: ${category}`}>
-  <section class="post-header">
-    <p class="meta">CATEGORY</p>
-    <h1 class="post-title">{category}</h1>
-  </section>
-  <section class="list">
-    {
-      related.map((post) => (
-        <article class="card">
-          <p class="meta">{formatDate(post.date)}</p>
-          <h2><a href={`/posts/${post.slug}/`}>{post.title}</a></h2>
-        </article>
-      ))
-    }
-  </section>
+<BaseLayout title={`Category: ${category}`} description={`Posts in ${category}`}>
+  <div class="page-head">
+    <a class="back" href="/categories/">← All categories</a>
+    <p class="eyebrow">Category</p>
+    <h1 class="page-title">{category}</h1>
+    <p class="page-sub">{related.length} entries</p>
+  </div>
+
+  {
+    related.length > 0 ? (
+      <div class="entries">
+        {related.map((post, index) => (
+          <PostRow post={post} index={index} />
+        ))}
+      </div>
+    ) : (
+      <p class="empty-state">No entries in this category.</p>
+    )
+  }
 </BaseLayout>

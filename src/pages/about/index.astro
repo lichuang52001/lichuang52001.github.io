@@ -8,12 +8,14 @@ if (!about) throw new Error("About page not found");
 const Content = about.Content;
 ---
 
-<BaseLayout title="About">
-  <section class="post-header">
-    <p class="meta">{formatDate(about.date)} · PROFILE</p>
-    <h1 class="post-title">{about.title || "About"}</h1>
-  </section>
-  <section class="prose">
+<BaseLayout title="About" description="About Edward Chuang Li">
+  <div class="page-head">
+    <p class="eyebrow">Profile</p>
+    <h1 class="page-title">{about.title || "About"}</h1>
+    {about.date && <p class="page-sub">{formatDate(about.date)} · About</p>}
+  </div>
+
+  <article class="prose prose-page">
     <Content />
-  </section>
+  </article>
 </BaseLayout>

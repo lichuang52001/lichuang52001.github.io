@@ -1,0 +1,33 @@
+---
+import { formatDate, isoDate, readingMinutes } from "../lib/content";
+import type { PostItem } from "../lib/data";
+
+interface Props {
+  post: PostItem;
+  index: number;
+}
+
+const { post, index } = Astro.props;
+const href = `/posts/${post.slug}/`;
+---
+
+<article class="entry" data-spot>
+  <span class="entry-index">{String(index + 1).padStart(2, "0")}</span>
+  <div class="entry-main">
+    <h3><a href={href}>{post.title}</a></h3>
+    {
+      post.tags.length > 0 && (
+        <div class="entry-tags">
+          {post.tags.slice(0, 3).map((tag) => (
+            <a class="tag" href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>
+          ))}
+        </div>
+      )
+    }
+  </div>
+  <div class="entry-meta">
+    <time datetime={isoDate(post.date)}>{formatDate(post.date)}</time>
+    <span>{readingMinutes(post.body)} MIN READ</span>
+  </div>
+  <a class="entry-arrow" href={href} aria-label={`Read ${post.title}`}>↗</a>
+</article>

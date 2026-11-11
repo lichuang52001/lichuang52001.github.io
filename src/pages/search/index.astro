@@ -2,41 +2,96 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 ---
 
-<BaseLayout title="Search">
-  <section class="post-header">
-    <p class="meta">LOCAL SEARCH</p>
-    <h1 class="post-title">Search</h1>
-  </section>
-  <section class="list">
-    <input id="q" class="search-box" type="search" placeholder="Type keywords..." />
-    <div id="result" class="list"></div>
-  </section>
+<BaseLayout title="Search" description="Search posts by title, excerpt, tag, or category">
+  <div class="page-head">
+    <p class="eyebrow">Local search</p>
+    <h1 class="page-title">Search</h1>
+    <p class="page-sub">Titles, excerpts, tags, categories</p>
+  </div>
+
+  <div class="search-panel">
+    <input
+      id="q"
+      class="search-box"
+      type="search"
+      placeholder="Type keywords..."
+      autocomplete="off"
+      aria-label="Search posts"
+    />
+    <p id="searchMeta" class="search-meta"></p>
+    <div id="result" class="entries" aria-live="polite"></div>
+  </div>
 </BaseLayout>
 
 <script>
-  const q = document.getElementById("q");
+  const input = document.getElementById("q");
   const result = document.getElementById("result");
+  const meta = document.getElementById("searchMeta");
   let records = [];
 
-  fetch("/search.json")
-    .then((r) => r.json())
-    .then((json) => {
-      records = json;
-      render("");
-    });
+  const escapeHtml = (value) =>
+    String(value).replace(
+      /[&<>"']/g,
+      (char) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[char]
+    );
 
   const render = (keyword) => {
     const key = keyword.trim().toLowerCase();
     const list = key
-      ? records.filter((item) => `${item.title} ${item.excerpt} ${item.tags.join(" ")}`.toLowerCase().includes(key))
+      ? records.filter((item) =>
+          `${item.title} ${item.excerpt} ${(item.tags || []).join(" ")} ${(item.categories || []).join(" ")}`
+            .toLowerCase()
+            .includes(key)
+        )
       : records;
+
+    meta.textContent = `${list.length} ${list.length === 1 ? "entry" : "entries"}`;
+
+    if (!list.length) {
+      result.innerHTML = `<p class="empty-state">No matches for “${escapeHtml(keyword)}”.</p>`;
+      return;
+    }
+
     result.innerHTML = list
       .map(
-        (item) =>
-          `<article class="card"><p class="meta">${item.date}</p><h2><a href="${item.url}">${item.title}</a></h2><p>${item.excerpt}</p></article>`
+        (item, index) => `
+        <article class="entry" data-spot>
+          <span class="entry-index">${String(index + 1).padStart(2, "0")}</span>
+          <div class="entry-main">
+            <h3><a href="${escapeHtml(item.url)}">${escapeHtml(item.title)}</a></h3>
+            <div class="entry-tags">
+              ${(item.tags || [])
+                .slice(0, 3)
+                .map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`)
+                .join("")}
+            </div>
+          </div>
+          <div class="entry-meta">
+            <span>${escapeHtml(item.date)}</span>
+            <span>${Number(item.reading) || 1} MIN READ</span>
+          </div>
+          <a class="entry-arrow" href="${escapeHtml(item.url)}" aria-label="Read ${escapeHtml(item.title)}">↗</a>
+        </article>`
       )
       .join("");
   };
 
-  q?.addEventListener("input", (e) => render(e.target.value || ""));
+  fetch("/search.json")
+    .then((response) => response.json())
+    .then((json) => {
+      records = Array.isArray(json) ? json : [];
+      render("");
+    })
+    .catch(() => {
+      meta.textContent = "Search unavailable";
+    });
+
+  input?.addEventListener("input", (event) => render(event.target.value || ""));
 </script>

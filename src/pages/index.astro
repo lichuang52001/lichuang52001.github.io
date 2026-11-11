@@ -1,39 +1,100 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { excerptFromBody, formatDate, sortPosts } from "../lib/content";
+import PostRow from "../components/PostRow.astro";
+import { excerptFromBody, formatDate, parseDate, sortPosts } from "../lib/content";
 import { getAllPosts } from "../lib/data";
 
 const posts = sortPosts(getAllPosts());
-const sorted = [...posts].sort((a, b) => Number(b.top) - Number(a.top));
+const pinned = posts.find((post) => post.top) || posts[0];
+const entries = pinned ? posts.filter((post) => post.slug !== pinned.slug) : posts;
+const tagCount = new Set(posts.flatMap((post) => post.tags)).size;
+const categoryCount = new Set(posts.flatMap((post) => post.categories)).size;
+const years = posts.map((post) => parseDate(post.date).getFullYear());
+const yearRange = years.length
+  ? `${Math.min(...years)}—${String(Math.max(...years)).slice(-2)}`
+  : "—";
+const pinnedHref = pinned ? `/posts/${pinned.slug}/` : "/archives/";
 ---
 
 <BaseLayout title="Home" description="Minimal personal tech blog">
-  <section class="hero">
-    <p class="mono">AI / COMPUTER VISION / ENGINEERING LOG</p>
-    <h1>Edward Chuang Li</h1>
-    <p>
-      Less noise, more signal. This is a static lab notebook for engineering notes, technical references,
-      and long-form thinking.
-    </p>
-  </section>
+  <div class="hero">
+    <div class="hero-left">
+      <p class="eyebrow">AI · Computer Vision · Engineering</p>
+      <h1 class="display" aria-label="Edward Chuang Li">
+        <span>Edward</span>
+        <span class="outline">Chuang Li<span class="dot">.</span></span>
+      </h1>
+      <p class="lede">
+        Less noise, more signal. A static lab notebook for engineering notes, technical references,
+        and long-form thinking.
+      </p>
+      <div class="hero-actions">
+        <a class="btn-primary" href={pinnedHref}>Read the latest <span>↗</span></a>
+        <a class="btn-ghost" href="/archives/">Browse archive</a>
+      </div>
+    </div>
 
-  <section class="list">
-    {
-      sorted.map((post) => (
-        <article class="card">
-          <p class="meta">{formatDate(post.date)} · {post.slug}</p>
-          <h2><a href={`/posts/${post.slug}/`}>{post.title}</a></h2>
-          <p>{excerptFromBody(post.body)}</p>
-          <div class="chip-row">
-            {post.categories.map((cat) => (
-              <a class="chip" href={`/categories/${encodeURIComponent(cat)}/`}>{cat}</a>
-            ))}
-            {post.tags.slice(0, 4).map((tag) => (
-              <a class="chip" href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a>
+    <aside class="console" aria-label="Session metadata">
+      <div class="console-title">
+        <span>// LIVE SESSION</span>
+        <span class="blink" aria-hidden="true">_</span>
+      </div>
+      <div class="console-row"><span>LOCATION</span><b>China</b></div>
+      <div class="console-row"><span>FOCUS</span><b>Computer Vision</b></div>
+      <div class="console-row"><span>STACK</span><b>Python / C++ / CUDA</b></div>
+      <div class="console-row"><span>STATUS</span><b class="live">Building</b></div>
+      <div class="console-row"><span>LOCAL TIME</span><b id="clock">--:--:--</b></div>
+    </aside>
+  </div>
+
+  <div class="stats" aria-label="Site statistics">
+    <div class="stat"><b>{posts.length}<em>+</em></b><span>Posts</span></div>
+    <div class="stat"><b>{tagCount}</b><span>Tags</span></div>
+    <div class="stat"><b>{categoryCount}</b><span>Categories</span></div>
+    <div class="stat"><b>{yearRange}</b><span>Archive</span></div>
+  </div>
+
+  <div class="section-head">
+    <div>
+      <p class="section-kicker">// 01 — Selected writing</p>
+      <h2>Latest transmissions</h2>
+    </div>
+    <a class="section-link" href="/archives/">View all archives →</a>
+  </div>
+
+  {
+    pinned && (
+      <article class="pinned" data-spot>
+        <div class="pinned-top">
+          <span class="pin-label">● Pinned / Entry 00</span>
+          <span>{formatDate(pinned.date)}</span>
+        </div>
+        <h3><a href={`/posts/${pinned.slug}/`}>{pinned.title}</a></h3>
+        <p>{excerptFromBody(pinned.body, 180)}</p>
+        <div class="pinned-foot">
+          <div class="entry-tags">
+            {pinned.tags.slice(0, 3).map((tag) => (
+              <a class="tag" href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>
             ))}
           </div>
-        </article>
-      ))
-    }
-  </section>
+          <a class="read-link" href={`/posts/${pinned.slug}/`}>
+            Read entry <span>↗</span>
+          </a>
+        </div>
+        <span class="big-index" aria-hidden="true">00</span>
+      </article>
+    )
+  }
+
+  {
+    entries.length > 0 ? (
+      <div class="entries">
+        {entries.map((post, index) => (
+          <PostRow post={post} index={index} />
+        ))}
+      </div>
+    ) : (
+      <p class="empty-state">No entries yet.</p>
+    )
+  }
 </BaseLayout>

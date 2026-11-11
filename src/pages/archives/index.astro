@@ -1,24 +1,47 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { formatDate, sortPosts } from "../../lib/content";
-import { getAllPosts } from "../../lib/data";
+import { formatDate, isoDate, parseDate, sortPosts } from "../../lib/content";
+import { getAllPosts, type PostItem } from "../../lib/data";
 
 const posts = sortPosts(getAllPosts());
+const groups = new Map<number, PostItem[]>();
+
+for (const post of posts) {
+  const year = parseDate(post.date).getFullYear();
+  const list = groups.get(year) || [];
+  list.push(post);
+  groups.set(year, list);
+}
+
+const years = [...groups.keys()].sort((a, b) => b - a);
 ---
 
-<BaseLayout title="Archives">
-  <section class="post-header">
-    <p class="meta">ARCHIVE · {posts.length} POSTS</p>
-    <h1 class="post-title">Archives</h1>
-  </section>
-  <section class="list">
-    {
-      posts.map((post) => (
-        <article class="card">
-          <p class="meta">{formatDate(post.date)}</p>
-          <h2><a href={`/posts/${post.slug}/`}>{post.title}</a></h2>
-        </article>
-      ))
-    }
-  </section>
+<BaseLayout title="Archives" description="All blog entries by year">
+  <div class="page-head">
+    <p class="eyebrow">Archive</p>
+    <h1 class="page-title">All entries</h1>
+    <p class="page-sub">{posts.length} posts · {years.length} years</p>
+  </div>
+
+  {
+    years.map((year) => (
+      <section class="archive-group">
+        <h2 class="archive-year">{year}</h2>
+        <div>
+          {groups.get(year)?.map((post) => (
+            <a class="archive-row" href={`/posts/${post.slug}/`} data-spot>
+              <time datetime={isoDate(post.date)}>{formatDate(post.date)}</time>
+              <span class="archive-title">{post.title}</span>
+              <span class="archive-tags">
+                {post.tags.slice(0, 2).join(" / ") || post.categories.slice(0, 1).join("")}
+              </span>
+              <span class="archive-arrow" aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+
+  {posts.length === 0 && <p class="empty-state">No entries yet.</p>}
 </BaseLayout>
