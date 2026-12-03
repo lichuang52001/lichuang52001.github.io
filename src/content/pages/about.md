@@ -6,6 +6,6 @@ type: "about"
 
 ## Edward Chuang Li
 
-Engineer, China Siwei Surveying and Mapping Technology Co.,Ltd
-
 Hobbies: Baseball, Swimming, Reading (biography, philosophy, history).
+
+Contact: [lichuang94@foxmail.com](mailto:lichuang94@foxmail.com)
