@@ -16,13 +16,13 @@ const year = new Date().getFullYear();
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description || "Personal blog"} />
-    <meta name="theme-color" content="#08090c" />
+    <meta name="theme-color" content="#070910" />
     <script is:inline>
       (() => {
         try {
@@ -36,7 +36,7 @@ const year = new Date().getFullYear();
           document.documentElement.dataset.theme = theme;
           document
             .querySelector('meta[name="theme-color"]')
-            ?.setAttribute("content", theme === "light" ? "#f4f5f2" : "#08090c");
+            ?.setAttribute("content", theme === "light" ? "#f3f6fb" : "#070910");
         } catch {
           document.documentElement.dataset.theme = "dark";
         }
@@ -160,7 +160,7 @@ const year = new Date().getFullYear();
             themeToggle.setAttribute("aria-label", "Switch to " + next + " theme");
             themeToggle.title = "Switch to " + next + " theme";
           }
-          if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#08090c" : "#f4f5f2");
+          if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#070910" : "#f3f6fb");
         }
 
         syncThemeUI();
